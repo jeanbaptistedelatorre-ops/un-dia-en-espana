@@ -53,6 +53,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--albero);outline-off
 <header class="top band" style="padding-bottom:0">
  <div class="wrap">
   <div class="brand"><h1>Un día en España</h1><p>Chaque matin, l'Espagne en une fiche : histoire, fêtes, culture pop, avec un faible pour l'Andalousie.</p></div>
+  <button class="vbtn" id="vopen" type="button">Vocabulario <span id="vcount"></span></button>
   <nav class="strip" id="strip" aria-label="Jours"></nav>
  </div>
 </header>
@@ -126,6 +127,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--albero);outline-off
  <button class="say" id="podtts" type="button" style="display:none">Écouter avec la voix du téléphone</button>
  <div class="speed" id="speed">Vitesse : <button data-r="0.75">0,75×</button><button data-r="0.9">0,9×</button><button data-r="1" aria-pressed="true">1×</button></div>
  <details><summary>Lire le texte en espagnol</summary><div class="tx" id="podx"></div><div class="glos" id="podg"></div></details>
+ <button class="vbtn sm" id="vtoday" type="button">S'entraîner avec les mots du jour</button>
 </section>
   <div class="body" id="body"></div>
   <div class="anda" id="anda"><b>En Andalousie</b><span></span></div>
@@ -177,6 +179,47 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--albero);outline-off
  </article>
 </div></main>
 
+<style>
+.vbtn{margin-top:10px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#f1bf00;color:#5c0b0f;font-weight:700;font-size:16px}
+.vbtn.sm{margin-top:12px;font-size:15px}
+.vbtn span{display:inline-block;margin-left:4px;background:#5c0b0f;color:#fff;border-radius:999px;padding:0 8px;font-size:13px}
+#vp{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) max(4vw,14px) 40px}
+#vp[hidden]{display:none}
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:640px;margin:0 auto}
+.vhead h2{margin:0;font-size:28px;color:var(--blue)}
+.vclose{min-width:44px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px}
+.vtabs{display:flex;gap:6px;overflow-x:auto;max-width:640px;margin:14px auto 10px}
+.vtabs button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+.vtabs button[aria-pressed=true]{background:#aa151b;color:#fff;border-color:#aa151b}
+.vbar{max-width:640px;margin:0 auto 14px;height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.vbar i{display:block;height:100%;width:0;background:#f1bf00;transition:width .3s}
+.vstage{max-width:640px;margin:0 auto}
+.vcard{position:relative;min-height:260px;border-radius:18px;background:#aa151b;color:#fff;padding:26px 22px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-shadow:0 14px 30px -14px #5c0b0faa;border-bottom:10px solid #f1bf00;cursor:pointer}
+.vcard .w{font:clamp(30px,8vw,44px)/1.1 "Abril Fatface",serif}
+.vcard .t{font-size:20px;margin-top:10px;color:#ffe9a8}
+.vcard .ej{font-size:15px;margin-top:14px;color:#fff3e8;font-style:italic;max-width:40ch}
+.vcard .hint{position:absolute;bottom:10px;font-size:13px;color:#ffd9d9}
+.vrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.vrow button{min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:16px}
+.vrow .ok{background:#1e7a46;color:#fff;border-color:#1e7a46}
+.vrow .ko{background:var(--red);color:#fff;border-color:var(--red)}
+.vrow .y{background:#f1bf00;color:#5c0b0f;border-color:#f1bf00}
+.vopts{display:grid;gap:8px;margin-top:14px}
+.vopts button{min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;text-align:start;padding:0 16px}
+.vopts button.ok{background:#1e7a46;color:#fff;border-color:#1e7a46}
+.vopts button.ko{background:var(--red);color:#fff;border-color:var(--red)}
+.vmsg{text-align:center;margin:12px 0 0;min-height:24px;font-weight:600}
+.vend{text-align:center;padding:30px 10px}
+.vend .big{font:56px/1 "Abril Fatface",serif;color:var(--blue)}
+.vstats{max-width:640px;margin:16px auto 0;font-size:14px;color:var(--soft);text-align:center}
+</style>
+<div id="vp" hidden role="dialog" aria-label="Vocabulario">
+ <div class="vhead"><h2>Vocabulario</h2><button class="vclose" id="vclose" aria-label="Fermer">✕</button></div>
+ <div class="vtabs" id="vtabs"><button data-m="cartes" aria-pressed="true">Cartes</button><button data-m="quiz">Quiz</button><button data-m="ecoute">Écoute</button><button data-m="parler">Prononcer</button></div>
+ <div class="vbar"><i id="vbar"></i></div>
+ <div class="vstage" id="vstage"></div>
+ <p class="vstats" id="vstats"></p>
+</div>
 <style>
 footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
 </style>
@@ -278,6 +321,7 @@ function render(){
  au.playbackRate=+($("speed").querySelector('[aria-pressed=true]')||{dataset:{r:1}}).dataset.r;
  $("podt").textContent=pc.title||"Escucha la historia de hoy";
  $("podx").innerHTML=String(pc.es||"").split(/\n\s*\n/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join("");
+ $("vtoday").style.display=(pc.glos||[]).length?"":"none";
  $("podg").innerHTML=(pc.glos||[]).map(g=>`<span><b>${esc(g.es)}</b> · ${esc(g.fr)}</span>`).join("");
  $("anda").style.display=f.andalucia?"":"none";$("anda").querySelector("span").textContent=f.andalucia||"";
  drawMap(f.place);drawRuler(f.year,f.yearLabel);
@@ -296,13 +340,70 @@ function go(i){if(i<0||i>=list.length)return;cur=i;render();}
 function fromHash(){const m=location.hash.match(/^#d(\d{8})$/);if(!m)return;const k=m[1].slice(0,4)+"-"+m[1].slice(4,6)+"-"+m[1].slice(6);const i=list.findIndex(f=>f.d===k);if(i>=0&&i!==cur){cur=i;render();}}
 $("strip").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(+b.dataset.i)});
 $("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);$("today").onclick=()=>go(latest());
-document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;if(e.key==="ArrowLeft")go(cur-1);if(e.key==="ArrowRight")go(cur+1)});
+document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea")||!document.getElementById("vp").hidden)return;if(e.key==="ArrowLeft")go(cur-1);if(e.key==="ArrowRight")go(cur+1)});
 $("podtts").onclick=()=>{const t=((list[cur].podcast||{}).es||"");if(!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="es-ES";u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/^es(-|_)ES/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(_){}};
 $("speed").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("speed").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("poda").playbackRate=+b.dataset.r});
 $("qo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const q=list[cur].quiz;$("qo").querySelectorAll("button").forEach((x,i)=>{x.classList.toggle("ok",i===q.a);if(x===b&&i!==q.a)x.classList.add("ko")})});
 $("copy").onclick=async()=>{const f=list[cur];try{if(navigator.share){await navigator.share({title:"Un día en España",text:f.title,url:location.href});return}await navigator.clipboard.writeText(location.href);$("copied").textContent="Lien copié."}catch(_){}};
 window.addEventListener("hashchange",fromHash);
 fromHash();render();
+/* ---------- Vocabulario : cartes, quiz, écoute, prononciation (façon Babbel) ---------- */
+const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[¡!¿?.,;:«»"()]/g,"").replace(/\s+/g," ").trim();
+const VK="un-dia-vocab";let VB={};try{VB=JSON.parse(localStorage.getItem(VK)||"{}")}catch(_){}
+const saveVB=()=>{try{localStorage.setItem(VK,JSON.stringify(VB))}catch(_){}};
+function sentenceFor(es,txt){const w=norm(es).split(" ")[0];if(!w||!txt)return"";const ss=String(txt).replace(/\n+/g," ").split(/(?<=[.!?])\s+/);return ss.find(s=>norm(s).includes(norm(es)))||ss.find(s=>norm(s).split(" ").includes(w))||""}
+function deck(){const m=new Map();list.forEach(f=>{const pc=f.podcast||{};(pc.glos||[]).forEach(g=>{if(g&&g.es&&g.fr&&!m.has(norm(g.es)))m.set(norm(g.es),{es:g.es,fr:g.fr,ej:sentenceFor(g.es,pc.es),d:f.d})});const e=f.expr||{};if(e.es&&e.fr){const es=e.es.split(" — ")[0];if(!m.has(norm(es)))m.set(norm(es),{es,fr:e.fr.split(" — ")[0].replace(/[«»]/g,"").trim(),ej:"",d:f.d,expr:1})}});return[...m.values()]}
+function speak(t,rate){if(!("speechSynthesis" in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="es-ES";u.rate=rate||.85;const v=speechSynthesis.getVoices().find(v=>/^es(-|_)ES/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(_){}}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let V={mode:"cartes",items:[],i:0,score:0,onlyDay:null};
+function pick(onlyDay){let all=deck();if(onlyDay)all=all.filter(x=>x.d===onlyDay);const box=x=>VB[norm(x.es)]||0;return shuffle(all).sort((a,b)=>box(a)-box(b)).slice(0,10)}
+function vstats(){const all=deck(),known=all.filter(x=>(VB[norm(x.es)]||0)>=3).length;$("vstats").textContent=`${all.length} mots et expressions · ${known} bien acquis`;$("vcount").textContent=all.length}
+function vstart(mode,onlyDay){V.mode=mode||V.mode;if(onlyDay!==undefined)V.onlyDay=onlyDay;V.items=pick(V.onlyDay);V.i=0;V.score=0;$("vtabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===V.mode));vstep()}
+function grade(x,ok){const k=norm(x.es);VB[k]=ok?Math.min((VB[k]||0)+1,5):0;saveVB();if(ok)V.score++}
+function next(){V.i++;vstep()}
+function vstep(){const st=$("vstage");$("vbar").style.width=(V.items.length?V.i/V.items.length*100:0)+"%";vstats();
+ if(!V.items.length){st.innerHTML='<div class="vend"><p>Pas encore de mots ici. Ils arrivent avec chaque podcast du matin.</p></div>';return}
+ if(V.i>=V.items.length){st.innerHTML=`<div class="vend"><div class="big">${V.score}/${V.items.length}</div><p>${V.score===V.items.length?"¡Perfecto!":V.score>=V.items.length/2?"¡Muy bien! Encore un tour ?":"¡Ánimo! On recommence ?"}</p><div class="vrow"><button class="y" id="vagain">Rejouer</button></div></div>`;$("vagain").onclick=()=>vstart();return}
+ const x=V.items[V.i],ej=x.ej?`<div class="ej">« ${esc(x.ej)} »</div>`:"";
+ if(V.mode==="cartes"){
+  st.innerHTML=`<div class="vcard" id="vc" tabindex="0"><div class="w">${esc(x.es)}</div><div id="vback" hidden><div class="t">${esc(x.fr)}</div>${ej}</div><span class="hint" id="vh">Touchez la carte pour retourner</span></div>
+  <div class="vrow"><button id="vsay">Écouter</button><button id="vslow">Lentement</button></div>
+  <div class="vrow" id="vgrade" hidden><button class="ko" id="vno">À revoir</button><button class="ok" id="vyes">Je savais</button></div>`;
+  const flip=()=>{$("vback").hidden=false;$("vgrade").hidden=false;$("vh").hidden=true};
+  $("vc").onclick=flip;$("vc").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}};
+  $("vsay").onclick=()=>speak(x.es);$("vslow").onclick=()=>speak(x.es,.6);
+  $("vno").onclick=()=>{grade(x,false);next()};$("vyes").onclick=()=>{grade(x,true);next()};speak(x.es);return}
+ if(V.mode==="quiz"||V.mode==="ecoute"){
+  const pool=deck().filter(y=>norm(y.es)!==norm(x.es));const opts=shuffle([x,...shuffle(pool).slice(0,3)]);
+  const q=V.mode==="quiz";
+  st.innerHTML=`<div class="vcard" style="cursor:default;min-height:200px">${q?`<div class="w">${esc(x.es)}</div><span class="hint">Que veut dire… ?</span>`:`<div class="t" style="color:#fff">Écoutez et choisissez le mot entendu</div><div class="vrow"><button class="y" id="vrep">Réécouter</button><button id="vslow2">Lentement</button></div>`}</div>
+  <div class="vopts" id="vopts">${opts.map((o,k)=>`<button data-k="${k}">${esc(q?o.fr:o.es)}</button>`).join("")}</div><p class="vmsg" id="vmsg"></p>`;
+  if(!q){$("vrep").onclick=()=>speak(x.es);$("vslow2").onclick=()=>speak(x.es,.6);speak(x.es)}
+  $("vopts").onclick=e=>{const b=e.target.closest("button");if(!b||$("vopts").dataset.done)return;$("vopts").dataset.done=1;const ok=opts[+b.dataset.k]===x;
+   $("vopts").querySelectorAll("button").forEach((y,k)=>{if(opts[k]===x)y.classList.add("ok")});if(!ok)b.classList.add("ko");
+   grade(x,ok);$("vmsg").textContent=ok?"¡Correcto!":`C'était : ${x.es} = ${x.fr}`;if(q)speak(x.es);setTimeout(next,ok?900:2200)};return}
+ if(V.mode==="parler"){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  st.innerHTML=`<div class="vcard" style="cursor:default"><div class="w">${esc(x.es)}</div><div class="t">${esc(x.fr)}</div>${ej}</div>
+  <div class="vrow"><button id="vsay2">Écouter le modèle</button><button id="vslow3">Lentement</button>${SR?'<button class="y" id="vmic">Parler</button>':""}</div>
+  <p class="vmsg" id="vmsg">${SR?"Écoutez le modèle, puis appuyez sur « Parler » et dites le mot.":"La reconnaissance vocale n'est pas disponible sur ce navigateur : répétez à voix haute, puis notez-vous."}</p>
+  <div class="vrow"><button class="ko" id="vno2">À revoir</button><button class="ok" id="vyes2">C'était bien</button></div>`;
+  $("vsay2").onclick=()=>speak(x.es);$("vslow3").onclick=()=>speak(x.es,.6);
+  $("vno2").onclick=()=>{grade(x,false);next()};$("vyes2").onclick=()=>{grade(x,true);next()};
+  if(SR)$("vmic").onclick=()=>{try{speechSynthesis.cancel()}catch(_){}const r=new SR();r.lang="es-ES";r.interimResults=false;r.maxAlternatives=5;$("vmsg").textContent="Je vous écoute…";
+   r.onresult=ev=>{const alts=[...ev.results[0]].map(a=>a.transcript);const target=norm(x.es);const best=alts.find(a=>norm(a)===target)||alts.find(a=>norm(a).includes(target)||target.includes(norm(a))&&norm(a).length>2);
+    if(best){$("vmsg").textContent=`¡Perfecto! J'ai entendu « ${alts[0]} ».`;grade(x,true);setTimeout(next,1400)}else{$("vmsg").textContent=`J'ai entendu « ${alts[0]||"…"} ». Réessayez, ou écoutez le modèle.`}};
+   r.onerror=ev=>{$("vmsg").textContent=ev.error==="not-allowed"?"Autorisez le micro pour cette page, puis réessayez.":"Je n'ai rien entendu. Réessayez."};
+   try{r.start()}catch(_){$("vmsg").textContent="Micro indisponible."}};
+  speak(x.es);return}
+}
+$("vopen").onclick=()=>{$("vp").hidden=false;document.body.style.overflow="hidden";vstart(V.mode,null)};
+$("vtoday").onclick=()=>{$("vp").hidden=false;document.body.style.overflow="hidden";vstart("cartes",list[cur].d)};
+$("vclose").onclick=()=>{$("vp").hidden=true;document.body.style.overflow="";try{speechSynthesis.cancel()}catch(_){}};
+$("vtabs").onclick=e=>{const b=e.target.closest("button");if(b)vstart(b.dataset.m)};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("vp").hidden)$("vclose").click()},true);
+vstats();
+
 
 /* Pronunciation with the phone's own Spanish voice */
 const say=$("say");
