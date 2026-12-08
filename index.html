@@ -161,7 +161,10 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
 <script>
 (async()=>{
 let FICHES=[];
-try{const r=await fetch("fiches.json",{cache:"no-cache"});FICHES=await r.json()}catch(_){}
+const SB="https://istkgdocvntythzmbswd.supabase.co/rest/v1/fiches?select=data&order=d",KEY="sb_publishable_EK1QcWQGEOPCX7n95BILyw_Bk20GD76";
+try{const r=await fetch(SB,{headers:{apikey:KEY},cache:"no-cache"});if(r.ok){FICHES=(await r.json()).map(x=>x.data);try{localStorage.setItem("fiches",JSON.stringify(FICHES))}catch(_){}}}catch(_){}
+if(!FICHES.length){try{FICHES=JSON.parse(localStorage.getItem("fiches")||"[]")}catch(_){}}
+if(!FICHES.length){try{const r=await fetch("fiches.json",{cache:"no-cache"});FICHES=await r.json()}catch(_){}}
 if(!FICHES.length){document.getElementById("title").textContent="Pas de connexion : réessayez dans un instant.";return}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
