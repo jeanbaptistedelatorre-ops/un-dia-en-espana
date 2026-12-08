@@ -123,6 +123,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--albero);outline-off
  <small>Podcast del día · en espagnol facile</small>
  <h3 id="podt">Escucha la historia de hoy</h3>
  <audio id="poda" controls preload="none"></audio>
+ <button class="say" id="podtts" type="button" style="display:none">Écouter avec la voix du téléphone</button>
  <div class="speed" id="speed">Vitesse : <button data-r="0.75">0,75×</button><button data-r="0.9">0,9×</button><button data-r="1" aria-pressed="true">1×</button></div>
  <details><summary>Lire le texte en espagnol</summary><div class="tx" id="podx"></div><div class="glos" id="podg"></div></details>
 </section>
@@ -273,6 +274,7 @@ function render(){
  $("body").innerHTML=(f.body||[]).map(p=>`<p>${esc(p)}</p>`).join("");
  const pc=f.podcast||{};const okA=/^https:\/\//.test(pc.audio||"");$("pod").hidden=!(okA||pc.es);
  const au=$("poda");au.pause();if(okA){au.src=pc.audio;au.style.display=""}else{au.removeAttribute("src");au.style.display="none"}
+ $("podtts").style.display=(!okA&&pc.es&&"speechSynthesis" in window)?"inline-flex":"none";$("speed").style.display=okA?"":"none";
  au.playbackRate=+($("speed").querySelector('[aria-pressed=true]')||{dataset:{r:1}}).dataset.r;
  $("podt").textContent=pc.title||"Escucha la historia de hoy";
  $("podx").innerHTML=String(pc.es||"").split(/\n\s*\n/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join("");
@@ -295,6 +297,7 @@ function fromHash(){const m=location.hash.match(/^#d(\d{8})$/);if(!m)return;cons
 $("strip").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(+b.dataset.i)});
 $("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);$("today").onclick=()=>go(latest());
 document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;if(e.key==="ArrowLeft")go(cur-1);if(e.key==="ArrowRight")go(cur+1)});
+$("podtts").onclick=()=>{const t=((list[cur].podcast||{}).es||"");if(!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="es-ES";u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/^es(-|_)ES/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(_){}};
 $("speed").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("speed").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("poda").playbackRate=+b.dataset.r});
 $("qo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const q=list[cur].quiz;$("qo").querySelectorAll("button").forEach((x,i)=>{x.classList.toggle("ok",i===q.a);if(x===b&&i!==q.a)x.classList.add("ko")})});
 $("copy").onclick=async()=>{const f=list[cur];try{if(navigator.share){await navigator.share({title:"Un día en España",text:f.title,url:location.href});return}await navigator.clipboard.writeText(location.href);$("copied").textContent="Lien copié."}catch(_){}};
