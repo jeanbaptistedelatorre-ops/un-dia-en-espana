@@ -1,0 +1,59 @@
+[
+ {
+  "d": "2026-12-08",
+  "kind": "Fête",
+  "motif": "virgen",
+  "title": "La Inmaculada, la nuit où Séville chante à la Vierge",
+  "lede": "Le 8 décembre, l'Espagne fête l'Inmaculada Concepción, sa sainte patronne. C'est un jour férié national et, à Séville, l'une des plus belles fêtes de l'année.",
+  "body": [
+   "La fête célèbre le dogme selon lequel Marie a été conçue sans le péché originel. Le pape Pie IX l'a proclamé en 1854, mais l'Espagne y était attachée depuis longtemps : dès le XVIIᵉ siècle, universités, villes et confréries juraient de défendre l'« Immaculée ».",
+   "La veille au soir, les tunas, ces orchestres d'étudiants en capes noires couvertes de rubans, viennent chanter au pied du monument de la plaza del Triunfo, entre la cathédrale, l'Alcazar et l'Archivo de Indias. Le monument a été inauguré le 8 décembre 1918 ; la sérénade des tunas date des années 1950.",
+   "Le 8, dans la cathédrale, les Seises dansent devant le Saint-Sacrement : dix enfants en costume ancien et chapeau à plume. La danse est attestée depuis le début du XVIᵉ siècle et se répète pendant l'Octave, les huit jours qui suivent la fête."
+  ],
+  "andalucia": "Séville a un privilège rare : depuis 1817, le pape Pie VII autorise sa cathédrale à porter des ornements bleu ciel pour l'Inmaculada. C'est pour ça que les Seises dansent ce jour-là en bleu et blanc. Autre détail : la Tuna de Peritos, la première à être venue chanter, est la seule d'Espagne à porter une ceinture blanche au lieu de noire, imposée par le cardinal Segura en 1952.",
+  "place": {
+   "name": "Séville",
+   "lat": 37.386,
+   "lon": -5.993
+  },
+  "year": 1854,
+  "yearLabel": "Dogme de l'Immaculée Conception",
+  "expr": {
+   "es": "¡Ave María Purísima! — ¡Sin pecado concebida!",
+   "pron": "a-BÉ ma-RI-a pou-RI-ssi-ma — sinn pé-KA-do konn-θé-BI-da",
+   "fr": "« Je vous salue Marie très pure ! » — « Conçue sans péché ! »",
+   "note": "Le vieux salut qu'on lançait en entrant dans une maison, avec sa réponse obligée. Les anciens l'emploient encore en Andalousie. Dit seul, « ¡Ave María Purísima! » exprime aussi la surprise, un peu comme notre « Bonté divine ! »."
+  },
+  "quiz": {
+   "q": "Qui danse dans la cathédrale de Séville pendant l'Octave de l'Inmaculada ?",
+   "o": [
+    "Les Seises",
+    "Les nazarenos",
+    "Les costaleros"
+   ],
+   "a": 0
+  },
+  "links": [
+   {
+    "t": "Vigilia de la Inmaculada : l'origine de la tuna et sa tenue",
+    "s": "Diario de Sevilla",
+    "u": "https://www.diariodesevilla.es/videos/video-vigilia-inmaculada-origen-tuna-indumentaria_8_2008680809.html"
+   },
+   {
+    "t": "Séville et les tunas de l'Inmaculada : tradition, histoire et musique",
+    "s": "Visita Sevilla",
+    "u": "https://visitasevilla.es/en/?p=15740"
+   },
+   {
+    "t": "La fête de l'Inmaculada et la danse des Seises",
+    "s": "Spain.info",
+    "u": "https://www.spain.info/es/agenda/festividad-inmaculada-concepcion/"
+   },
+   {
+    "t": "Les célébrations de l'Inmaculada à la cathédrale",
+    "s": "Catedral de Sevilla",
+    "u": "https://www.catedraldesevilla.es/actos-en-la-catedral-por-la-festividad-de-la-inmaculada-concepcion/"
+   }
+  ]
+ }
+]

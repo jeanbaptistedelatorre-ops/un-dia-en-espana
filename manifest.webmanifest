@@ -1,0 +1,16 @@
+{
+ "name": "Un día en España",
+ "short_name": "Un día",
+ "description": "Chaque matin, l'Espagne en une fiche : histoire, fêtes, culture pop, avec un faible pour l'Andalousie.",
+ "lang": "fr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#aa151b",
+ "theme_color": "#aa151b",
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}
