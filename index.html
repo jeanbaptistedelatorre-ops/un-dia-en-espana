@@ -103,6 +103,29 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--albero);outline-off
   <span class="chip" id="kind">Fête</span>
   <h2 id="title">Chargement…</h2>
   <p class="lede" id="lede"></p>
+<style>
+.pod{background:#1d0a0c;color:#fff;border-radius:14px;padding:16px 18px;margin:0 0 22px;border-top:8px solid #aa151b;box-shadow:inset 0 -6px 0 #f1bf00}
+.pod[hidden]{display:none}
+.pod small{color:#f1bf00;font-weight:700;font-size:14px}
+.pod h3{margin:2px 0 10px;font:22px/1.15 "Abril Fatface",serif}
+.pod audio{width:100%;height:44px;margin:4px 0 8px}
+.speed{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:14px;color:#ffe9a8}
+.speed button{min-height:36px;min-width:52px;border-radius:999px;border:1px solid #ffffff44;background:transparent;color:#fff}
+.speed button[aria-pressed=true]{background:#f1bf00;color:#5c0b0f;border-color:#f1bf00;font-weight:700}
+.pod details{margin-top:12px}
+.pod summary{cursor:pointer;font-weight:700;color:#f1bf00;min-height:32px}
+.pod .tx p{margin:10px 0 0;color:#fff3e8;font-size:16.5px;line-height:1.65}
+.glos{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.glos span{background:#ffffff14;border-radius:8px;padding:4px 9px;font-size:14px}
+.glos b{color:#f1bf00;font-weight:700}
+</style>
+<section class="pod" id="pod" hidden aria-label="Podcast en espagnol">
+ <small>Podcast del día · en espagnol facile</small>
+ <h3 id="podt">Escucha la historia de hoy</h3>
+ <audio id="poda" controls preload="none"></audio>
+ <div class="speed" id="speed">Vitesse : <button data-r="0.75">0,75×</button><button data-r="0.9">0,9×</button><button data-r="1" aria-pressed="true">1×</button></div>
+ <details><summary>Lire le texte en espagnol</summary><div class="tx" id="podx"></div><div class="glos" id="podg"></div></details>
+</section>
   <div class="body" id="body"></div>
   <div class="anda" id="anda"><b>En Andalousie</b><span></span></div>
   <div class="figs">
@@ -248,6 +271,12 @@ function render(){
  $("pic").innerHTML=pic(f.motif);
  $("kind").textContent=f.kind||"Fiche";$("title").textContent=f.title;$("lede").textContent=f.lede||"";
  $("body").innerHTML=(f.body||[]).map(p=>`<p>${esc(p)}</p>`).join("");
+ const pc=f.podcast||{};const okA=/^https:\/\//.test(pc.audio||"");$("pod").hidden=!(okA||pc.es);
+ const au=$("poda");au.pause();if(okA){au.src=pc.audio;au.style.display=""}else{au.removeAttribute("src");au.style.display="none"}
+ au.playbackRate=+($("speed").querySelector('[aria-pressed=true]')||{dataset:{r:1}}).dataset.r;
+ $("podt").textContent=pc.title||"Escucha la historia de hoy";
+ $("podx").innerHTML=String(pc.es||"").split(/\n\s*\n/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join("");
+ $("podg").innerHTML=(pc.glos||[]).map(g=>`<span><b>${esc(g.es)}</b> · ${esc(g.fr)}</span>`).join("");
  $("anda").style.display=f.andalucia?"":"none";$("anda").querySelector("span").textContent=f.andalucia||"";
  drawMap(f.place);drawRuler(f.year,f.yearLabel);
  const e=f.expr||{};$("es").textContent=e.es||"";$("pron").textContent=e.pron?"Prononciation : "+e.pron:"";$("exfr").textContent=e.fr||"";$("exnote").textContent=e.note||"";
@@ -266,6 +295,7 @@ function fromHash(){const m=location.hash.match(/^#d(\d{8})$/);if(!m)return;cons
 $("strip").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(+b.dataset.i)});
 $("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);$("today").onclick=()=>go(latest());
 document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;if(e.key==="ArrowLeft")go(cur-1);if(e.key==="ArrowRight")go(cur+1)});
+$("speed").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("speed").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("poda").playbackRate=+b.dataset.r});
 $("qo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const q=list[cur].quiz;$("qo").querySelectorAll("button").forEach((x,i)=>{x.classList.toggle("ok",i===q.a);if(x===b&&i!==q.a)x.classList.add("ko")})});
 $("copy").onclick=async()=>{const f=list[cur];try{if(navigator.share){await navigator.share({title:"Un día en España",text:f.title,url:location.href});return}await navigator.clipboard.writeText(location.href);$("copied").textContent="Lien copié."}catch(_){}};
 window.addEventListener("hashchange",fromHash);
